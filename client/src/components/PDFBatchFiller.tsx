@@ -276,7 +276,7 @@ export default function PDFBatchFiller() {
 
             {/* Center - PDF Viewer */}
             <PDFViewer
-              pdfUrl={uploadedFile?.name}
+              pdfUrl={uploadedFile}
               textFields={activeCertificate?.textFields || []}
               onTextFieldUpdate={handleTextFieldUpdate}
               onTextFieldMove={handleTextFieldMove}
