@@ -82,18 +82,18 @@ export default function FileUpload({
             </p>
           </div>
 
-          <div className="relative">
-            <input
-              type="file"
-              accept={accept}
-              onChange={handleFileInput}
-              className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
-              data-testid="file-input"
-            />
+          <div className="relative inline-block">
             <Button variant="outline" className="hover-elevate">
               <Upload className="w-4 h-4 mr-2" />
               Choose File
             </Button>
+            <input
+              type="file"
+              accept={accept}
+              onChange={handleFileInput}
+              className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
+              data-testid="file-input"
+            />
           </div>
         </div>
       </CardContent>
