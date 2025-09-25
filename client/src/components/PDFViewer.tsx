@@ -3,6 +3,10 @@ import Draggable from "react-draggable";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { Document, Page, pdfjs } from 'react-pdf';
+
+// Configure PDF.js worker
+pdfjs.GlobalWorkerOptions.workerSrc = `//unpkg.com/pdfjs-dist@${pdfjs.version}/legacy/build/pdf.worker.min.js`;
 
 interface TextField {
   id: string;
@@ -19,7 +23,7 @@ interface TextField {
 }
 
 interface PDFViewerProps {
-  pdfUrl?: string;
+  pdfUrl?: File | string;
   textFields: TextField[];
   onTextFieldUpdate: (id: string, updates: Partial<TextField>) => void;
   onTextFieldMove: (id: string, x: number, y: number) => void;
@@ -39,6 +43,8 @@ export default function PDFViewer({
   currentFontSettings
 }: PDFViewerProps) {
   const [selectedField, setSelectedField] = useState<string | null>(null);
+  const [numPages, setNumPages] = useState<number>(0);
+  const [pageNumber, setPageNumber] = useState(1);
   const canvasRef = useRef<HTMLDivElement>(null);
 
   const handleTextChange = (fieldId: string, value: string) => {
@@ -59,17 +65,75 @@ export default function PDFViewer({
     console.log('Field moved:', fieldId, 'to position:', data.x, data.y);
   };
 
+  const onDocumentLoadSuccess = ({ numPages }: { numPages: number }) => {
+    setNumPages(numPages);
+    console.log('PDF loaded successfully with', numPages, 'pages');
+  };
+
+  const onDocumentLoadError = (error: Error) => {
+    console.error('Error loading PDF:', error);
+  };
+
   return (
     <Card className="flex-1 h-full min-h-[600px] bg-white relative overflow-auto">
       <div ref={canvasRef} className="relative w-full h-full">
-        {/* PDF Background - placeholder for now */}
+        {/* PDF Background */}
         {pdfUrl ? (
-          <div className="w-full h-full bg-white border-2 border-dashed border-gray-300 flex items-center justify-center">
-            <div className="text-center text-muted-foreground">
-              <p className="text-lg font-medium">PDF Viewer</p>
-              <p className="text-sm">PDF: {pdfUrl}</p>
-              <p className="text-xs mt-2">In production, this would render the actual PDF</p>
-            </div>
+          <div className="w-full h-full bg-white relative">
+            <Document
+              file={pdfUrl}
+              onLoadSuccess={onDocumentLoadSuccess}
+              onLoadError={onDocumentLoadError}
+              loading={
+                <div className="w-full h-full flex items-center justify-center bg-gray-50">
+                  <div className="text-center text-muted-foreground">
+                    <p className="text-lg font-medium">Loading PDF...</p>
+                  </div>
+                </div>
+              }
+              error={
+                <div className="w-full h-full flex items-center justify-center bg-red-50 border-2 border-red-200">
+                  <div className="text-center text-red-600">
+                    <p className="text-lg font-medium">Error loading PDF</p>
+                    <p className="text-sm">Please try a different file or check file permissions</p>
+                  </div>
+                </div>
+              }
+            >
+              <Page 
+                pageNumber={pageNumber}
+                width={800}
+                renderTextLayer={false}
+                renderAnnotationLayer={false}
+              />
+            </Document>
+            
+            {/* Page Navigation */}
+            {numPages > 1 && (
+              <div className="absolute top-4 right-4 bg-white/90 backdrop-blur-sm rounded-lg px-3 py-2 shadow-md">
+                <p className="text-sm text-gray-600">
+                  Page {pageNumber} of {numPages}
+                </p>
+                <div className="flex gap-2 mt-2">
+                  <button
+                    onClick={() => setPageNumber(prev => Math.max(1, prev - 1))}
+                    disabled={pageNumber <= 1}
+                    className="px-2 py-1 text-xs bg-gray-100 hover:bg-gray-200 disabled:opacity-50 rounded"
+                    data-testid="button-prev-page"
+                  >
+                    Previous
+                  </button>
+                  <button
+                    onClick={() => setPageNumber(prev => Math.min(numPages, prev + 1))}
+                    disabled={pageNumber >= numPages}
+                    className="px-2 py-1 text-xs bg-gray-100 hover:bg-gray-200 disabled:opacity-50 rounded"
+                    data-testid="button-next-page"
+                  >
+                    Next
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
         ) : (
           <div className="w-full h-full bg-gray-50 border-2 border-dashed border-gray-300 flex items-center justify-center">
