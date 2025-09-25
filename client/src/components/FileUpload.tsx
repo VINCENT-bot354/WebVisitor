@@ -83,7 +83,15 @@ export default function FileUpload({
           </div>
 
           <div className="relative inline-block">
-            <Button variant="outline" className="hover-elevate">
+            <Button 
+              type="button"
+              variant="outline" 
+              className="hover-elevate"
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+              }}
+            >
               <Upload className="w-4 h-4 mr-2" />
               Choose File
             </Button>
